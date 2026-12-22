@@ -6,6 +6,7 @@ use App\Models\Media;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Traits\UploadImage;
+use Illuminate\Support\Facades\DB;
 
 class ProjectService
 {
@@ -23,6 +24,7 @@ class ProjectService
             'published_at' => $project->published_at,
             'category' => $project->category, // Category details
             'featured' => $project->featured,
+            'sort_order' => $project->sort_order,
             'images' => $this->formatImages($project->images), // Images formatted with additional data
         ];
     }
@@ -111,7 +113,7 @@ class ProjectService
     // Get all Projects
     public function getAllProjects()
     {
-        $projects = Project::with(['category', 'images.media'])->get();
+        $projects = Project::with(['category', 'images.media'])->ordered()->get();
 
         if ($projects->isEmpty()) {
             return [
@@ -132,6 +134,18 @@ class ProjectService
         ];
     }
 
+    // Persist a new display order: $ids is the full list of project ids, first = shown first
+    public function reorderProjects(array $ids)
+    {
+        DB::transaction(function () use ($ids) {
+            foreach (array_values($ids) as $position => $id) {
+                Project::where('id', $id)->update(['sort_order' => $position + 1]);
+            }
+        });
+
+        return $this->getAllProjects();
+    }
+
     // Create a new Project
     public function createProject($request)
     {
@@ -143,6 +157,7 @@ class ProjectService
             'featured' => $request->featured ?? 0,
             'published_at' => $request->published_at ?? now(),
             'category_id' => $request->category_id,
+            'sort_order' => ((int) Project::max('sort_order')) + 1, // new projects go last
         ]);
 
         // Handle Image/Video Uploads and store in the media table

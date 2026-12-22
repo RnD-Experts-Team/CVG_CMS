@@ -62,6 +62,22 @@ class ProjectController extends Controller
         }
     }
 
+    public function reorderProjects(\Illuminate\Http\Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|distinct|exists:projects,id',
+        ]);
+
+        try {
+            $data = $this->projectService->reorderProjects($validated['ids']);
+
+            return Response::Success($data['data'], 'Projects reordered successfully', 200);
+        } catch (Throwable $th) {
+            return Response::Error('Error reordering projects', 500);
+        }
+    }
+
     public function getProjectById($id)
     {
         try {

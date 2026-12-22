@@ -81,7 +81,7 @@ class PublicCMSService
             // Projects Section (map data for each project)
             'projects_section' => [
                 'projects_section' => ProjectsSection::first(),
-                'projects' => Project::with('category', 'images.media')->get(),
+                'projects' => Project::with('category', 'images.media')->ordered()->get(),
             ],
 
             // Services Section with image data (all media info)
@@ -139,7 +139,7 @@ class PublicCMSService
     // Method to get paginated projects
     public function getProjects()
     {
-        return Project::paginate(5);
+        return Project::ordered()->paginate(5);
     }
 
     // Method to get projects by category slug
@@ -147,7 +147,7 @@ class PublicCMSService
     {
         $projects = Project::whereHas('category', function ($query) use ($slug) {
             $query->where('slug', $slug);
-        })->get();
+        })->ordered()->get();
         if (! $projects || $projects->isEmpty()) {
             $message = 'No projects found for category: '.$slug.'. Please check the category slug and try again.';
             $code = 404;

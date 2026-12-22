@@ -57,6 +57,7 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     // Projects CRUD
     Route::get('/projects', [ProjectController::class, 'getProjects']);
     Route::post('/projects', [ProjectController::class, 'createProject']);
+    Route::post('/projects/reorder', [ProjectController::class, 'reorderProjects']);
     Route::get('/projects/{id}', [ProjectController::class, 'getProjectById']);
     Route::post('/projects/{id}', [ProjectController::class, 'updateProject']);
     Route::delete('/projects/{id}', [ProjectController::class, 'deleteProject']);
