@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 class Project extends Model
 {
     protected $fillable = [
-        'category_id', 'title', 'description', 'content', 'featured', 'published_at',
+        'category_id', 'title', 'description', 'content', 'featured', 'sort_order', 'published_at',
     ];
 
     protected static function boot()
@@ -18,6 +18,12 @@ class Project extends Model
         static::saving(function ($model) {
             $model->slug = Str::slug($model->title);
         });
+    }
+
+    /** Admin-defined display order (lowest first). */
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderBy('id');
     }
 
     public function category()
